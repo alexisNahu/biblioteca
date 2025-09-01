@@ -1,0 +1,156 @@
+<!-- details/libro_detalles.html -->
+<div class="modal-header">
+    <h5 class="modal-title">Detalles del Libro #{{ libro.id }}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+</div>
+
+<div class="modal-body">
+
+    <!-- Sección: Información Básica -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            Información Básica
+        </div>
+        <div class="card-body row">
+            <div class="col-md-8 mb-2">
+                <strong>Título:</strong> {{ libro.titulo }}
+            </div>
+            <div class="col-md-4 mb-2">
+                <strong>Estado:</strong>
+                <span class="badge {% if libro.activo %}bg-success{% else %}bg-secondary{% endif %}">
+                    {% if libro.activo %}Activo{% else %}Inactivo{% endif %}
+                </span>
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Autor:</strong> {{ libro.autor }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Año de Publicación:</strong> {{ libro.ano_publicacion }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Editorial:</strong> {{ libro.editorial }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Ciudad/Lugar:</strong> {{ libro.ciudad_lugar }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección: Información Técnica -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            Información Técnica
+        </div>
+        <div class="card-body row">
+            <div class="col-md-6 mb-2">
+                <strong>ISBN:</strong> {{ libro.isbn|default:"No asignado" }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Edición:</strong> {{ libro.edicion|default:"No especificada" }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Tomo:</strong> {{ libro.tomo }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Fecha de Ingreso:</strong> {{ libro.fecha_ingreso|date:"d/m/Y" }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección: Inventario y Disponibilidad -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            Inventario y Disponibilidad
+        </div>
+        <div class="card-body row">
+            <div class="col-md-6 mb-2">
+                <strong>Cantidad Total:</strong> {{ libro.cantidad }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Disponibilidad:</strong>
+                <span class="badge {% if libro.disponibilidad %}bg-success{% else %}bg-danger{% endif %}">
+                    {% if libro.disponibilidad %}Disponible{% else %}No disponible{% endif %}
+                </span>
+            </div>
+            <div class="col-md-12 mb-2">
+                <strong>Ejemplares Activos:</strong> {{ libro.ejemplares.activos.count }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Ejemplares Prestados:</strong> {{ libro.ejemplares.prestados.count }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Ejemplares Disponibles:</strong> {{ libro.ejemplares.disponibles.count }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección: Contenido Adicional -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            Información Adicional
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <strong>Bibliografía:</strong>
+                <p class="mt-1">{{ libro.bibliografia|default:"No disponible"|linebreaks }}</p>
+            </div>
+            <div class="mb-3">
+                <strong>Observaciones:</strong>
+                <p class="mt-1">{{ libro.observaciones|default:"Sin observaciones"|linebreaks }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección: Ejemplares Relacionados -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            Ejemplares Relacionados ({{ libro.ejemplares.count }})
+        </div>
+        <div class="card-body">
+            {% if libro.ejemplares.all %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>N° Inventario</th>
+                            <th>Nombre</th>
+                            <th>Estado</th>
+                            <th>Conservación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ejemplar in libro.ejemplares.all|slice:":5" %}
+                        <tr>
+                            <td>{{ ejemplar.num_inventario }}</td>
+                            <td>{{ ejemplar.nombre }}</td>
+                            <td>
+                                <span class="badge {% if ejemplar.prestado %}bg-danger{% else %}bg-success{% endif %}">
+                                    {% if ejemplar.prestado %}Prestado{% else %}Disponible{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge
+                                    {% if ejemplar.estado_conservacion == 'nuevo' %}bg-success
+                                    {% elif ejemplar.estado_conservacion == 'bueno' %}bg-primary
+                                    {% elif ejemplar.estado_conservacion == 'regular' %}bg-warning
+                                    {% else %}bg-danger{% endif %}">
+                                    {{ ejemplar.estado_conservacion|capfirst }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if libro.ejemplares.count > 5 %}
+            <div class="text-center mt-2">
+                <small class="text-muted">Mostrando 5 de {{ libro.ejemplares.count }} ejemplares</small>
+            </div>
+            {% endif %}
+            {% else %}
+            <p class="text-muted mb-0">No hay ejemplares registrados para este libro.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>

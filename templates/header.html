@@ -1,0 +1,124 @@
+<header class="bg-gradient-primary text-white shadow-lg sticky-top">
+  <div class="container-fluid py-2">
+    <div class="row align-items-center">
+      <!-- Logo -->
+      <div class="col-md-3 text-center text-md-start">
+        <div
+          class="d-flex align-items-center justify-content-center justify-content-md-start"
+        >
+          <img
+            src="/ruta/al/logo.png"
+            alt="Logo"
+            class="img-fluid"
+            style="max-height: 50px"
+          />
+          <span class="ms-2 fs-4 fw-bold d-none d-lg-inline">Biblioteca</span>
+        </div>
+      </div>
+
+      <!-- Menú Principal -->
+      <nav class="col-md-9">
+        <ul
+          class="d-flex list-unstyled justify-content-center justify-content-md-end gap-2 gap-lg-4 mb-0 align-items-center"
+        >
+          <!-- Dropdown Préstamos -->
+          <li class="dropdown">
+            <button
+              class="btn btn-transparent text-white dropdown-toggle fw-semibold fs-5 py-2 px-3"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="bi bi-bookmark-check me-1"></i> PRÉSTAMOS
+            </button>
+            <ul class="dropdown-menu dropdown-menu-dark border-0 shadow">
+              <li>
+                <a
+                  class="dropdown-item d-flex align-items-center"
+                  href="/prestamos/prestamos"
+                >
+                  <i class="bi bi-arrow-repeat me-2"></i> Préstamos
+                </a>
+              </li>
+              <li>
+                <a
+                  class="dropdown-item d-flex align-items-center"
+                  href="/prestamos/prestador"
+                >
+                  <i class="bi bi-person me-2"></i> Prestador
+                </a>
+              </li>
+              <li>
+                <a
+                  class="dropdown-item d-flex align-items-center"
+                  href="/prestamos/bibliotecarios"
+                >
+                  <i class="bi bi-people me-2"></i> Bibliotecarios
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- Dropdown Inventario -->
+          <li class="dropdown">
+            <button
+              class="btn btn-transparent text-white dropdown-toggle fw-semibold fs-5 py-2 px-3"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="bi bi-bookshelf me-1"></i> INVENTARIO
+            </button>
+            <ul class="dropdown-menu dropdown-menu-dark border-0 shadow">
+              <li>
+                <a
+                  class="dropdown-item d-flex align-items-center"
+                  href="/inventario/libros"
+                >
+                  <i class="bi bi-book me-2"></i> Libros
+                </a>
+              </li>
+              <li>
+                <a
+                  class="dropdown-item d-flex align-items-center"
+                  href="/inventario/ejemplares"
+                >
+                  <i class="bi bi-bookmarks me-2"></i> Ejemplares
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- Botones de Login/Logout condicionales -->
+          {% if user.is_authenticated %}
+            <!-- Usuario logueado - mostrar logout e información -->
+            <li class="nav-item">
+              <span class="text-light me-2">
+                <i class="bi bi-person-circle me-1"></i>
+                {{ user.username }}
+              </span>
+            </li>
+            <li class="nav-item">
+              <form method="POST" action="{% url 'logout' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="b
+                tn btn-outline-light btn-sm">
+                  <i class="bi bi-box-arrow-right me-1"></i>
+                  Cerrar Sesión
+                </button>
+              </form>
+            </li>
+          {% else %}
+            <!-- Usuario no logueado - mostrar login -->
+            <li class="nav-item">
+              <a href="/auth/login" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-box-arrow-in-right me-1"></i>
+                Iniciar Sesión
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>

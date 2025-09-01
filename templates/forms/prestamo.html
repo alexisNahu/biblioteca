@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block styles %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/habibmhamadi/multi-select-tag@4.0.1/dist/css/multi-select-tag.min.css">
+{% endblock %}
+
+{% block scripts_cdns %}
+    <script src="https://cdn.jsdelivr.net/gh/habibmhamadi/multi-select-tag@4.0.1/dist/js/multi-select-tag.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">
+        {% if modo == 'create' %}
+            Crear Préstamo
+        {% else %}
+            Editar Préstamo
+        {% endif %}
+    </h1>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Formulario -->
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+
+        <!-- Campos principales del préstamo -->
+        <div class="col-md-6">
+            <label for="prestador" class="form-label">Prestador</label>
+            {{ form.prestador|as_crispy_field }}
+        </div>
+
+        <div class="col-md-6">
+            <label for="fecha_devolucion" class="form-label">Fecha Devolución Estimada</label>
+            {{ form.fecha_devolucion|as_crispy_field }}
+        </div>
+
+        <div class="col-12">
+            <label for="obs" class="form-label">Observaciones Generales</label>
+            {{ form.obs|as_crispy_field }}
+        </div>
+
+        <div class="col-12">
+            <label for="ejemplar" class="form-label">Ejemplar</label>
+            {{ form.ejemplar|as_crispy_field }}
+        </div>
+
+        <div class="col-12 mt-4">
+            <button type="submit" class="btn btn-success">
+                {% if modo == 'create' %}Crear{% else %}Actualizar{% endif %} Préstamo
+            </button>
+            <a href="{% url 'list_prestamos' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Apply select2 to the select fields with multiple selections
+        $('#id_ejemplar').select2({
+            width: '100%',  // Ensure full width
+            maximumSelectionLength: 5  // Limit the maximum number of items that can be selected
+        });
+
+        $('#id_prestador').select2({
+            width: '100%'  // Ensure full width
+        });
+    });
+</script>
+{% endblock %}

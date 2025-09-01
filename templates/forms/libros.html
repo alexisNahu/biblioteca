@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">
+        {% if modo == 'create' %}
+            Crear Libro
+        {% else %}
+            Editar Libro
+        {% endif %}
+    </h1>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Formulario -->
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+
+        <!-- Información básica -->
+        <div class="col-md-8">
+            {{ form.titulo|as_crispy_field }}
+        </div>
+
+        <div class="col-md-6">
+            {{ form.autor|as_crispy_field }}
+        </div>
+
+        <div class="col-md-6">
+            {{ form.editorial|as_crispy_field }}
+        </div>
+
+        <div class="col-md-3">
+            {{ form.ano_publicacion|as_crispy_field }}
+        </div>
+
+        <div class="col-md-3">
+            {{ form.cantidad|as_crispy_field }}
+        </div>
+
+        <div class="col-md-4">
+            {{ form.ciudad_lugar|as_crispy_field }}
+        </div>
+
+        <!-- Información adicional -->
+        <div class="col-md-4">
+            {{ form.isbn|as_crispy_field }}
+        </div>
+
+        <div class="col-md-3">
+            {{ form.tomo|as_crispy_field }}
+        </div>
+
+        <div class="col-md-3">
+            {{ form.edicion|as_crispy_field }}
+        </div>
+
+        <!-- Campos de texto largo -->
+        <div class="col-12">
+            {{ form.bibliografia|as_crispy_field }}
+        </div>
+
+        <div class="col-12">
+            {{ form.observaciones|as_crispy_field }}
+        </div>
+
+        <div class="col-12 mt-4">
+            <button type="submit" class="btn btn-success">
+                {% if modo == 'create' %}Crear{% else %}Actualizar{% endif %} Libro
+            </button>
+            <a href="{% url 'list_libros' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Validación en tiempo real para el año de publicación
+        const anoInput = document.getElementById('id_ano_publicacion');
+        if (anoInput) {
+            anoInput.addEventListener('blur', function() {
+                const year = parseInt(this.value);
+                const currentYear = new Date().getFullYear();
+                if (year && (year < 1000 || year > currentYear + 1)) {
+                    alert('Por favor, ingrese un año válido entre 1000 y ' + (currentYear + 1));
+                    this.focus();
+                }
+            });
+        }
+
+        // Validación para la cantidad
+        const cantidadInput = document.getElementById('id_cantidad');
+        if (cantidadInput) {
+            cantidadInput.addEventListener('blur', function() {
+                const cantidad = parseInt(this.value);
+                if (cantidad < 0) {
+                    alert('La cantidad no puede ser negativa');
+                    this.focus();
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

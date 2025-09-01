@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">
+        {% if modo == 'create' %}
+            Crear Ejemplar
+        {% else %}
+            Editar Ejemplar
+        {% endif %}
+    </h1>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Formulario -->
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+        
+        <!-- Información básica -->
+        <div class="col-md-6">
+            <label for="libro" class="form-label">Libro *</label>
+            {{ form.libro|as_crispy_field }}
+        </div>
+        
+        <div class="col-md-6">
+            <label for="num_inventario" class="form-label">Número de Inventario *</label>
+            {{ form.num_inventario|as_crispy_field }}
+        </div>
+        
+        <div class="col-md-6">
+            <label for="nombre" class="form-label">Nombre *</label>
+            {{ form.nombre|as_crispy_field }}
+        </div>
+        
+        <div class="col-md-3">
+            <label for="num_ejemplar" class="form-label">Número de Ejemplar *</label>
+            {{ form.num_ejemplar|as_crispy_field }}
+        </div>
+        
+        <div class="col-md-3">
+            <label for="estado_conservacion" class="form-label">Estado de Conservación *</label>
+            {{ form.estado_conservacion|as_crispy_field }}
+        </div>
+        
+        <!-- Estado del ejemplar -->
+        <div class="col-md-4">
+            <div class="form-check form-switch mt-3">
+                {{ form.activo|as_crispy_field }}
+                <label class="form-check-label" for="activo">Activo</label>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="form-check form-switch mt-3">
+                {{ form.prestado|as_crispy_field }}
+                <label class="form-check-label" for="prestado">Prestado</label>
+            </div>
+        </div>
+
+        <div class="col-12 mt-4">
+            <button type="submit" class="btn btn-success">
+                {% if modo == 'create' %}Crear{% else %}Actualizar{% endif %} Ejemplar
+            </button>
+            <a href="{% url 'list_ejemplares' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Inicializar Select2 para el campo de libro si existe
+        if ($('#id_libro').length) {
+            $('#id_libro').select2({
+                width: '100%',
+                placeholder: 'Seleccione un libro'
+            });
+        }
+        
+        // Inicializar Select2 para el campo de estado de conservación si existe
+        if ($('#id_estado_conservacion').length) {
+            $('#id_estado_conservacion').select2({
+                width: '100%',
+                placeholder: 'Seleccione el estado'
+            });
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

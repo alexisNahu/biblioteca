@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Finalizar Préstamo</h1>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Información del préstamo -->
+    <div class="mb-4">
+        <p><strong>Ejemplar:</strong> {{ prestamo.ejemplar.nombre }}</p>
+        <p><strong>Prestador:</strong> {{ prestamo.prestador.nombre_apellido }}</p>
+        <p><strong>Fecha de Préstamo:</strong> {{ prestamo.fecha_prestamo|date:"d/m/Y" }}</p>
+        <p><strong>Fecha de Devolución:</strong> {{ prestamo.fecha_devolucion|date:"d/m/Y" }}</p>
+    </div>
+
+    <!-- Formulario de finalización -->
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+        <div class="col-md-6">
+            <label for="razon_finalizacion" class="form-label">Razón de Finalización</label>
+            {{ form.razon_finalizacion|as_crispy_field }}
+        </div>
+        <div class="col-12">
+            <label for="observacion" class="form-label">Observaciones</label>
+            {{ form.observacion|as_crispy_field }}
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-success">Finalizar</button>
+            <a href="{% url 'list_prestamos' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

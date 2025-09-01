@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">
+        {% if modo == 'create' %}
+            Crear Prestador
+        {% else %}
+            Editar Prestador
+        {% endif %}
+    </h1>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Formulario -->
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+        <div class="col-md-6">
+            <label for="nombre_apellido" class="form-label">Nombre y Apellido</label>
+            {{ form.nombre_apellido|as_crispy_field }}
+        </div>
+        <div class="col-md-4">
+            <label for="tipo" class="form-label">Tipo</label>
+            {{ form.tipo|as_crispy_field }}
+        </div>
+        <div class="col-md-6">
+            <label for="carrera" class="form-label">Carrera</label>
+            {{ form.carrera|as_crispy_field }}
+        </div>
+        <div class="col-md-4">
+            <label for="telefono" class="form-label">Teléfono</label>
+            {{ form.telefono|as_crispy_field }}
+        </div>
+        <div class="col-md-4">
+            <label for="cedula" class="form-label">Cédula</label>
+            {{ form.cedula|as_crispy_field }}
+        </div>
+
+        <div class="col-12">
+            <button type="submit" class="btn btn-success">
+                {% if modo == 'create' %}Crear{% else %}Actualizar{% endif %}
+            </button>
+            <a href="{% url 'list_prestador' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

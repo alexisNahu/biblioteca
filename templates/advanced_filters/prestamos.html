@@ -1,0 +1,54 @@
+    <!-- Modal Filtros Avanzados -->
+    <div class="modal fade" id="filtrosAvanzadosModal" tabindex="-1" aria-labelledby="filtrosAvanzadosLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="filtrosAvanzadosLabel">Filtros Avanzados</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="GET" action="/prestamos/prestamos/advanced_filter/">
+                        <div class="mb-3">
+                            <label for="id_filtro" class="form-label">Filtrar por fecha</label>
+                            <select id="id_filtro" name="filtro" class="form-select">
+                                <option value="hoy">Hoy</option>
+                                <option value="ayer">Ayer</option>
+                                <option value="semana">Al principio de la semana</option>
+                                <option value="mes">Al principio del mes</option>
+                                <option value="otro">Otro rango</option>
+                            </select>
+                        </div>
+
+                        <div id="rango_fechas" style="display:none;">
+                            <div class="mb-3">
+                                <label for="id_fecha_inicio" class="form-label">Fecha inicio</label>
+                                <input type="date" id="id_fecha_inicio" name="fecha_inicio" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_fecha_fin" class="form-label">Fecha fin</label>
+                                <input type="date" id="id_fecha_fin" name="fecha_fin" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary">Aplicar filtros</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const filtro = document.getElementById("id_filtro");
+        const rango = document.getElementById("rango_fechas");
+
+        function toggleRango() {
+            rango.style.display = (filtro.value === "otro") ? "block" : "none";
+        }
+
+        filtro.addEventListener("change", toggleRango);
+        toggleRango();
+    });
+    </script>

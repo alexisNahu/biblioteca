@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-4">Lista de Préstamos</h1>
+        <div class="d-flex gap-2">
+            <a href="{% url 'create_prestamos' %}" class="btn btn-success">Agregar Préstamo</a>
+            <!-- Botón Filtros Avanzados -->
+            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#filtrosAvanzadosModal" title="Filtros avanzados">
+                <i class="bi bi-funnel-fill"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Filtros -->
+    <form method="get" class="row g-3 mb-4 align-items-end">
+        <div class="col-md-4">
+            <label for="search" class="form-label">Buscar</label>
+            <input type="text" id="search" name="q" class="form-control" placeholder="Ejemplar, prestador..." value="{{ search_query }}">
+        </div>
+        <div class="col-md-3">
+            <label for="estado" class="form-label">Estado</label>
+            <select name="estado" id="estado" class="form-select">
+                <option value="">Todos</option>
+                <option value="pendiente" {% if estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                <option value="devuelto" {% if estado == 'devuelto' %}selected{% endif %}>Devuelto</option>
+                <option value="moroso" {% if estado == 'moroso' %}selected{% endif %}>Moroso</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="fecha" class="form-label">Fecha aproximada</label>
+            <select name="fecha" id="fecha" class="form-select">
+                <option value="">Todas</option>
+                <option value="hoy">Hoy</option>
+                <option value="ayer">Ayer</option>
+                <option value="semana">Al principio de la semana</option>
+                <option value="mes">Al principio del mes</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+        </div>
+    </form>
+
+    <!-- Tabla de préstamos -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Libro</th>
+                    <th>Prestador</th>
+                    <th>Bibliotecario</th>
+                    <th>Fecha Préstamo</th>
+                    <th>Fecha Devolución</th>
+                    <th>Estado</th>
+                    <th>Observaciones</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prestamo in page_obj %}
+                    <tr class="{{ prestamo.estado_color }}"
+                        {% if prestamo.estado != 'pendiente' %}
+                            data-bs-toggle="modal"
+                            data-bs-target="#detallesPrestamoModal"
+                            data-prestamo-id="{{ prestamo.id }}"
+                        {% endif %}
+                        style="cursor: pointer;"
+                    >
+                        <td>{{ prestamo.id }}</td>
+                        <td>{{ prestamo.ejemplar.libro.titulo }}</td>
+                        <td>{{ prestamo.prestador.nombre_apellido }}</td>
+                        <td>{{ prestamo.bibliotecario.nombre_apellido }}</td>
+                        <td>{{ prestamo.fecha_prestamo|date:"d/m/Y" }}</td>
+                        <td>{{ prestamo.fecha_devolucion|date:"d/m/Y" }}</td>
+                        <td>
+                            <span class="badge
+                                {% if prestamo.estado == 'pendiente' %}bg-warning
+                                {% elif prestamo.estado == 'devuelto' %}bg-success
+                                {% elif prestamo.estado == 'moroso' %}bg-danger
+                                {% endif %}">
+                                {{ prestamo.estado|capfirst }}
+                            </span>
+                        </td>
+                        <td>{{ prestamo.obs }}</td>
+                        <td>
+                            {% if prestamo.estado == 'pendiente' %}
+                                <form action="{% url 'edit_prestamos' prestamo.id %}" method="post" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success mb-1">Editar</button>
+                                </form>
+                            {% endif %}
+                            <form action="{% url 'finalizar_prestamos' prestamo.id %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger mb-1 btn-finalizar" onclick="return confirm('¿Seguro que quieres finalizar este préstamo?');">Finalizar</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación -->
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Paginación">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ search_query }}&estado={{ estado }}&page={{ page_obj.previous_page_number }}">&laquo; Anterior</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">&laquo; Anterior</span>
+                    </li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ search_query }}&estado={{ estado }}&page={{ page_obj.next_page_number }}">Siguiente &raquo;</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Siguiente &raquo;</span>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+
+<!-- Modal Detalles -->
+<div class="modal fade" id="detallesPrestamoModal" tabindex="-1" aria-labelledby="detallesPrestamoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="modal-content-prestamo">
+            <!-- Contenido cargado por AJAX -->
+        </div>
+    </div>
+</div>
+
+<!-- Modal Filtros Avanzados -->
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.btn, form').forEach(el => {
+            el.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+
+        var detallesModal = document.getElementById('detallesPrestamoModal');
+        detallesModal.addEventListener('show.bs.modal', function (event) {
+            var trigger = event.relatedTarget;
+            var prestamoId = trigger.getAttribute('data-prestamo-id');
+
+            var modalContent = detallesModal.querySelector('#modal-content-prestamo');
+            modalContent.innerHTML = 'Cargando...';
+
+            fetch(`/prestamos/prestamos/details/${prestamoId}/`)
+                .then(response => response.text())
+                .then(html => {
+                    console.log('lakjdfhlkjadshflkjadhlfadshlfh')
+                    modalContent.innerHTML = html;
+                });
+        });
+    });
+</script>
+{% endblock %}

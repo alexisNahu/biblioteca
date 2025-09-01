@@ -1,0 +1,117 @@
+<!-- details/presamos_detalles.html -->
+<div class="modal-header">
+    <h5 class="modal-title">Detalle del Préstamo #{{ prestamo.id }}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+</div>
+
+<div class="modal-body">
+
+    <!-- Sección: Ejemplar y Libro -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            Información del Ejemplar
+        </div>
+        <div class="card-body row">
+            <div class="col-md-6 mb-2">
+                <strong>Ejemplar:</strong> {{ prestamo.ejemplar.nombre }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Libro:</strong> {{ prestamo.ejemplar.libro.titulo }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Número de Inventario:</strong> {{ prestamo.ejemplar.num_inventario }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección: Prestador -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            Información del Prestador
+        </div>
+        <div class="card-body row">
+            <div class="col-md-6 mb-2">
+                <strong>Nombre:</strong> {{ prestamo.prestador.nombre_apellido }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Cédula:</strong> {{ prestamo.prestador.cedula }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Carrera:</strong> {{ prestamo.prestador.carrera }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Teléfono:</strong> {{ prestamo.prestador.telefono }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección: Bibliotecario -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            Información del Bibliotecario
+        </div>
+        <div class="card-body row">
+            <div class="col-md-6 mb-2">
+                <strong>Nombre:</strong> {{ prestamo.bibliotecario.nombre_apellido }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Cédula:</strong> {{ prestamo.bibliotecario.cedula }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Teléfono:</strong> {{ prestamo.bibliotecario.telefono }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección: Fechas -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            Fechas
+        </div>
+        <div class="card-body row">
+            <div class="col-md-6 mb-2">
+                <strong>Fecha Préstamo:</strong> {{ prestamo.fecha_prestamo|date:"d/m/Y H:i" }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Fecha Devolución:</strong> {{ prestamo.fecha_devolucion|date:"d/m/Y" }}
+            </div>
+            {% if prestamo.estado == 'moroso' %}
+            <div class="col-md-6 mb-2">
+                <strong>Días de Retraso:</strong> {{ prestamo.dias_retraso }}
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>Razón Finalización:</strong> {{ prestamo.razon_finalizacion.razon }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sección: Observaciones y Estado -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            Observaciones y Estado
+        </div>
+        <div class="card-body">
+            <p><strong>Préstamo:</strong> {{ prestamo.observacion_prestamo|default:"-" }}</p>
+            {% if prestamo.estado == 'moroso' %}
+                <p><strong>Moroso:</strong> {{ prestamo.observacion_morosa|default:"-" }}</p>
+            {% endif %}
+            <p><strong>Notas:</strong> {{ prestamo.obs|default:"-" }}</p>
+            <p>
+                <strong>Estado:</strong>
+                <span class="badge
+                    {% if prestamo.estado == 'pendiente' %}bg-warning
+                    {% elif prestamo.estado == 'devuelto' %}bg-success
+                    {% elif prestamo.estado == 'moroso' %}bg-danger
+                    {% endif %}">
+                    {{ prestamo.estado|capfirst }}
+                </span>
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+</div>
