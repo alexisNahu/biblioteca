@@ -13,7 +13,7 @@ from django.db.models import Q
 
 @login_required
 def create_prestamo_view(request):
-    """View to create a new loan (prestamo)."""
+    """View to create a new loan (prestamo)"""
     if request.method == 'POST':
         form = PrestamoForm(request.POST)
         if form.is_valid():
